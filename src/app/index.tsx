@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -23,6 +23,7 @@ const FILTER_OPTIONS = ['All', ...CATEGORIES];
 
 export default function ExpenseTrackerScreen() {
   const db = useSQLiteContext();
+  const titleInputRef = useRef<TextInput>(null);
 
   const [expenses, setExpenses] = useState<
     {
@@ -82,7 +83,7 @@ export default function ExpenseTrackerScreen() {
     await loadData();
   };
 
-  const handleStartEdit = (item: {
+const handleStartEdit = (item: {
     id: number;
     title: string;
     amount: number;
@@ -117,6 +118,7 @@ export default function ExpenseTrackerScreen() {
         </Text>
 
         <TextInput
+          key={`title-${editingId}`}
           style={styles.input}
           placeholder="Expense title (Lunch)"
           placeholderTextColor="#9CA3AF"
@@ -125,6 +127,7 @@ export default function ExpenseTrackerScreen() {
         />
 
         <TextInput
+          key={`amount-${editingId}`}
           style={styles.input}
           placeholder="Amount (450)"
           placeholderTextColor="#9CA3AF"
@@ -207,6 +210,7 @@ export default function ExpenseTrackerScreen() {
 
       <FlatList
         data={expenses}
+        keyboardShouldPersistTaps="handled"
         keyExtractor={(item) => item.id.toString()}
         ListEmptyComponent={
           <Text style={styles.emptyText}>No matching expenses found.</Text>
